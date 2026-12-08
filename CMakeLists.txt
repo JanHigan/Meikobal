@@ -8,10 +8,19 @@ set(CMAKE_C_STANDARD 17)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+find_package(SDL3 CONFIG REQUIRED)
+
+# Game
 add_executable(
     ${PROJECT_NAME}
     src/main.c
+    src/math/vector.c
 )
-
-find_package(SDL3 CONFIG REQUIRED)
-target_link_libraries(${PROJECT_NAME} PRIVATE SDL3::SDL3)
+target_link_libraries(
+    ${PROJECT_NAME} PRIVATE
+    SDL3::SDL3
+)
+target_include_directories(
+    ${PROJECT_NAME} PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
