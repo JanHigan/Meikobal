@@ -24,6 +24,9 @@ int Vector_Push(Vector *v, const void *value) {
         return 0;
 
     if (v->length >= v->capacity) {
+        if (v->capacity > SIZE_MAX / 2)
+            return 0;
+
         size_t tmp_capacity = v->capacity == 0 ? 4 : v->capacity * 2;
         if (tmp_capacity > SIZE_MAX / v->elem_size)
             return 0;
@@ -34,14 +37,16 @@ int Vector_Push(Vector *v, const void *value) {
 
         if (v->data) {
             memcpy(tmp, v->data, v->length * v->elem_size);
-            free(v->data);
         }
+
+        memcpy((unsigned char *)tmp + v->length * v->elem_size, value, v->elem_size);
+        free(v->data);
 
         v->data = tmp;
         v->capacity = tmp_capacity;
+    } else {
+        memcpy((unsigned char *)v->data + v->length * v->elem_size, value, v->elem_size);
     }
-
-    memcpy((unsigned char *)v->data + v->length * v->elem_size, value, v->elem_size);
     v->length += 1;
     return 1;
 }
