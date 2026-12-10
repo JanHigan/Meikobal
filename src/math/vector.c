@@ -80,6 +80,8 @@ int Vector_Destroy(Vector *v) {
         return 0;
 
     free(v->data);
+    v->data = NULL;
     free(v);
+    v = NULL;
     return 1;
 }
