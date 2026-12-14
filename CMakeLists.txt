@@ -15,6 +15,7 @@ add_executable(
     ${PROJECT_NAME}
     src/main.c
     src/math/vector.c
+    src/core/entity.c
 )
 target_link_libraries(
     ${PROJECT_NAME} PRIVATE
