@@ -90,10 +90,33 @@ void test_push_swapremove_and_get(void) {
     TEST_ASSERT(Vector_Destroy(v) == 1);
 }
 
+void test_push_and_get_mutable(void) {
+    Vector *v = Vector_Create(sizeof(uint32_t));
+    TEST_ASSERT(v != NULL);
+
+    uint32_t values[5] = {3, 6, 9, 12, 15};
+
+    for (int i = 0; i < 5; i++)
+        Vector_Push(v, &values[i]);
+
+    TEST_ASSERT(*(uint32_t *)Vector_Get(v, 3) == 12);
+
+    uint32_t *v3 = Vector_GetMutable(v, 3);
+    TEST_ASSERT(v3 != NULL);
+
+    uint32_t test_value = 378;
+    *v3 = test_value;
+
+    TEST_ASSERT(*(uint32_t *)Vector_Get(v, 3) == test_value);
+
+    TEST_ASSERT(Vector_Destroy(v) == 1);
+}
+
 int main(void) {
     UNITY_BEGIN();
     RUN_TEST(test_create_and_destroy);
     RUN_TEST(test_push_and_get);
     RUN_TEST(test_push_swapremove_and_get);
+    RUN_TEST(test_push_and_get_mutable);
     return UNITY_END();
 }
