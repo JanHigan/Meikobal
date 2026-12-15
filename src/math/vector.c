@@ -75,6 +75,13 @@ const void *Vector_Get(const Vector *v, const size_t index) {
     return (const unsigned char *)v->data + index * v->elem_size;
 }
 
+void *Vector_GetMutable(const Vector *v, const size_t index) {
+    if (!v || !v->data || index >= v->length || index < 0)
+        return NULL;
+
+    return (unsigned char *)v->data + index * v->elem_size;
+}
+
 int Vector_Destroy(Vector *v) {
     if (!v)
         return 0;
