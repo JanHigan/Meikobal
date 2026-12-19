@@ -2,7 +2,12 @@
   "dependencies": [
     {
       "name": "sdl3",
-      "features": ["wayland-libdecor"]
+      "features": [
+        {
+          "name": "wayland-libdecor",
+          "platform": "linux"
+        }
+      ]
     }
   ]
 }
