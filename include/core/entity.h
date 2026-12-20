@@ -15,7 +15,7 @@ typedef struct {
 } EntityID;
 
 typedef struct {
-    EntityID *entity_id;
+    EntityID entity_id;
     int alive;
 } EntitySlot;
 
@@ -24,7 +24,13 @@ typedef EntityID Entity;
 EntityManager *EntityManager_Init();
 int EntityManager_Destroy(EntityManager *entity_manager);
 
-EntityID *Entity_Create(EntityManager *entity_manager);
+/*
+ * Returns:
+ * - 0 - Success
+ * - 1 - Invalid entity_manager
+ * - 2 - Error while allocate memory
+ */
+int Entity_Create(EntityManager *entity_manager, EntityID *out);
 int Entity_Destroy(EntityManager *entity_manager, EntityID *entity_id);
 
 #endif

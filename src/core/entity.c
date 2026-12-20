@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
 
 EntityManager *EntityManager_Init() {
     EntityManager *entity_manager = malloc(sizeof(EntityManager));
@@ -12,7 +13,7 @@ EntityManager *EntityManager_Init() {
     entity_manager->slots = Vector_Create(sizeof(EntitySlot));
     if (!entity_manager->slots)
         return NULL;
-    entity_manager->free_indices = Vector_Create(sizeof(uint32_t));
+    entity_manager->free_indices = Vector_Create(sizeof(EntitySlot));
     if (!entity_manager->free_indices)
         return NULL;
     return entity_manager;
@@ -28,36 +29,41 @@ int EntityManager_Destroy(EntityManager *entity_manager) {
     return 1;
 }
 
-EntityID *Entity_Create(EntityManager *entity_manager) {
-    if (!entity_manager)
-        return NULL;
+int Entity_Create(EntityManager *entity_manager, EntityID *out) {
+    if (!entity_manager || !out)
+        return 1;
 
     // if (entity_manager->free_indices->length > 0)
     // to-do
 
-    EntityID *new_entity_id = malloc(sizeof(EntityID));
-    if (!new_entity_id)
-        return NULL;
-
-    EntitySlot *entity_slot = (EntitySlot *)Vector_Get(entity_manager->slots, entity_manager->slots->length - 1);
-
-    if (!entity_slot) {
-        new_entity_id->index = 0;
-        new_entity_id->generation = 0;
-
-        EntitySlot new_entity_slot = {0};
-        new_entity_slot.entity_id = new_entity_id;
-        new_entity_slot.alive = 1;
-        Vector_Push(entity_manager->slots, &new_entity_slot);
-        return NULL;
+    if (entity_manager->slots->length == 0) {
+        out->index = 0;
+    } else {
+        EntitySlot *last_slot = (EntitySlot *)Vector_Get(entity_manager->slots, entity_manager->slots->length - 1);
+        out->index = last_slot->entity_id.index + 1;
     }
 
-    new_entity_id->index = entity_slot->entity_id->index + 1;
-    new_entity_id->generation = 0;
+    EntitySlot new_entity_slot = {.entity_id = *out, .alive = 1};
 
-    EntitySlot new_entity_slot = {0};
-    new_entity_slot.entity_id = new_entity_id;
-    new_entity_slot.alive = 1;
-    Vector_Push(entity_manager->slots, &new_entity_slot);
-    return NULL;
+    if (!Vector_Push(entity_manager->slots, &new_entity_slot))
+        return 2;
+    return 0;
+}
+
+int Entity_Destroy(EntityManager *entity_manager, EntityID *entity_id) {
+    if (!entity_manager || !entity_id)
+        return 0;
+
+    for (size_t i = 0; i < entity_manager->slots->length; i++) {
+        EntitySlot *entity_slot = Vector_GetMutable(entity_manager->slots, i);
+        if (!entity_slot)
+            continue;
+
+        if (entity_slot->entity_id.index == entity_id->index &&
+            entity_slot->entity_id.generation == entity_id->generation) {
+            Vector_SwapRemove(entity_manager->slots, i);
+            return 1;
+        }
+    }
+    return 0;
 }
