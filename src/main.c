@@ -34,15 +34,19 @@ int main(int argc, char *argv[]) {
     printf("entity_create_result1: %i\n", entity_create_result1);
     int entity_create_result2 = Entity_Create(entity_manager, &entity2);
     printf("entity_create_result2: %i\n", entity_create_result2);
+
+    if (Entity_Destroy(entity_manager, &entity2))
+        printf("succesfully deleted entity2\n");
+
     int entity_create_result3 = Entity_Create(entity_manager, &entity3);
     printf("entity_create_result3: %i\n", entity_create_result3);
     int entity_create_result4 = Entity_Create(entity_manager, &entity4);
     printf("entity_create_result4: %i\n", entity_create_result4);
 
-    EntitySlot *entity_slot1 = (EntitySlot *)Vector_Get(entity_manager->slots, 0);
-    printf("entity_id: %i\n", entity_slot1->entity_id.index);
-    EntitySlot *entity_slot4 = (EntitySlot *)Vector_Get(entity_manager->slots, 3);
-    printf("entity_id: %i\n", entity_slot4->entity_id.index);
+    EntitySlot *entity_slot2 = (EntitySlot *)Vector_Get(entity_manager->slots, 1);
+    printf("entity_id: %i_%i\n", entity_slot2->entity_id.index, entity_slot2->entity_id.generation);
+    EntitySlot *entity_slot3 = (EntitySlot *)Vector_Get(entity_manager->slots, 2);
+    printf("entity_id: %i_%i\n", entity_slot3->entity_id.index, entity_slot3->entity_id.generation);
 
     bool running = true;
     SDL_Event event;

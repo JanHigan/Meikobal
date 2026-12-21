@@ -33,14 +33,19 @@ int Entity_Create(EntityManager *entity_manager, EntityID *out) {
     if (!entity_manager || !out)
         return 1;
 
-    // if (entity_manager->free_indices->length > 0)
-    // to-do
-
-    if (entity_manager->slots->length == 0) {
+    if (entity_manager->free_indices->length > 0) {
+        size_t last_index = entity_manager->free_indices->length - 1;
+        EntitySlot *last_slot = (EntitySlot *)Vector_Get(entity_manager->free_indices, last_index);
+        out->index = last_slot->entity_id.index;
+        out->generation = last_slot->entity_id.generation + 1;
+        Vector_SwapRemove(entity_manager->free_indices, last_index);
+    } else if (entity_manager->slots->length == 0) {
         out->index = 0;
+        out->generation = 0;
     } else {
         EntitySlot *last_slot = (EntitySlot *)Vector_Get(entity_manager->slots, entity_manager->slots->length - 1);
         out->index = last_slot->entity_id.index + 1;
+        out->generation = 0;
     }
 
     EntitySlot new_entity_slot = {.entity_id = *out, .alive = 1};
@@ -55,13 +60,16 @@ int Entity_Destroy(EntityManager *entity_manager, EntityID *entity_id) {
         return 0;
 
     for (size_t i = 0; i < entity_manager->slots->length; i++) {
-        EntitySlot *entity_slot = Vector_GetMutable(entity_manager->slots, i);
+        EntitySlot *entity_slot = (EntitySlot *)Vector_Get(entity_manager->slots, i);
         if (!entity_slot)
             continue;
 
         if (entity_slot->entity_id.index == entity_id->index &&
             entity_slot->entity_id.generation == entity_id->generation) {
+            EntitySlot new_free_slot = (EntitySlot){0};
+            new_free_slot.entity_id = entity_slot->entity_id;
             Vector_SwapRemove(entity_manager->slots, i);
+            Vector_Push(entity_manager->free_indices, &new_free_slot);
             return 1;
         }
     }
