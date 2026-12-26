@@ -70,22 +70,39 @@ int Entity_Create(EntityManager *entity_manager, EntityID *out) {
     return 0;
 }
 
-int Entity_Destroy(EntityManager *entity_manager, EntityID *entity) {
-    if (!entity_manager || !entity)
+int Entity_Destroy(EntityManager *entity_manager, EntityID *entity_id) {
+    if (!entity_manager || !entity_id)
         return 0;
 
-    if (entity->index >= entity_manager->slots->length)
+    if (entity_id->index >= entity_manager->slots->length)
         return 0;
 
-    EntitySlot *entity_slot = Vector_GetMutable(entity_manager->slots, entity->index);
+    EntitySlot *entity_slot = Vector_GetMutable(entity_manager->slots, entity_id->index);
 
-    if (!entity_slot || !entity_slot->alive || entity_slot->generation != entity->generation)
+    if (!entity_slot || !entity_slot->alive || entity_slot->generation != entity_id->generation)
         return 0;
 
-    if (!Vector_Push(entity_manager->free_indices, &entity->index))
+    if (!Vector_Push(entity_manager->free_indices, &entity_id->index))
         return 0;
 
     entity_slot->alive = 0;
     entity_slot->generation++;
+    return 1;
+}
+
+int Entity_IsValid(const EntityManager *entity_manager, EntityID *entity_id) {
+    if (!entity_manager || !entity_id)
+        return 0;
+
+    if (entity_id->index >= entity_manager->slots->length)
+        return 0;
+
+    EntitySlot *entity_slot = (EntitySlot *)Vector_Get(entity_manager->slots, entity_id->index);
+
+    if (!entity_slot)
+        return 0;
+
+    if (!entity_slot->alive || entity_id->generation != entity_slot->generation)
+        return 0;
     return 1;
 }
