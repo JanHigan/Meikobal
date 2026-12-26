@@ -15,11 +15,9 @@ typedef struct {
 } EntityID;
 
 typedef struct {
-    EntityID entity_id;
+    uint32_t generation;
     int alive;
 } EntitySlot;
-
-typedef EntityID Entity;
 
 EntityManager *EntityManager_Init();
 int EntityManager_Destroy(EntityManager *entity_manager);
