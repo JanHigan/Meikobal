@@ -17,6 +17,7 @@ typedef struct {
 Vector *Vector_Create(const size_t elem_size);
 int Vector_Push(Vector *v, const void *value);
 int Vector_SwapRemove(Vector *v, const size_t index);
+int Vector_Resize(Vector *v, const size_t new_length);
 const void *Vector_Get(const Vector *v, const size_t index);
 void *Vector_GetMutable(const Vector *v, const size_t index);
 int Vector_Destroy(Vector *v);

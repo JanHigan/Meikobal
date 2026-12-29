@@ -68,6 +68,40 @@ int Vector_SwapRemove(Vector *v, const size_t index) {
     return 1;
 }
 
+int Vector_Resize(Vector *v, const size_t new_length) {
+    if (!v)
+        return 0;
+
+    if (new_length == v->length)
+        return 1;
+
+    if (new_length > v->capacity) {
+        if (new_length > SIZE_MAX / 2)
+            return 0;
+
+        size_t tmp_capacity = new_length * 2;
+        if (tmp_capacity > SIZE_MAX / v->elem_size)
+            return 0;
+
+        void *tmp = malloc(tmp_capacity * v->elem_size);
+        if (!tmp)
+            return 0;
+
+        if (v->length > 0)
+            memcpy(tmp, v->data, v->length * v->elem_size);
+        free(v->data);
+
+        v->data = tmp;
+        v->capacity = tmp_capacity;
+    }
+
+    if (new_length > v->length) {
+        memset((unsigned char *)v->data + v->length * v->elem_size, 0, (new_length - v->length) * v->elem_size);
+    }
+    v->length = new_length;
+    return 1;
+}
+
 const void *Vector_Get(const Vector *v, const size_t index) {
     if (!v || !v->data || index >= v->length || index < 0)
         return NULL;
