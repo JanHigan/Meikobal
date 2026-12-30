@@ -16,6 +16,10 @@ add_executable(
     src/main.c
     src/math/vector.c
     src/core/entity.c
+    src/core/ecs.c
+    src/systems/movement.c
+    src/systems/collision.c
+    src/systems/render.c
 )
 target_link_libraries(
     ${PROJECT_NAME} PRIVATE
