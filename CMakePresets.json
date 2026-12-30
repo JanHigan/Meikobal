@@ -1,25 +1,91 @@
 {
   "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 25,
+    "patch": 0
+  },
   "configurePresets": [
     {
-      "name": "default",
+      "name": "base",
+      "hidden": true,
       "generator": "Ninja Multi-Config",
       "binaryDir": "${sourceDir}/build",
       "cacheVariables": {
         "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake"
+      }
+    },
+    {
+      "name": "debug",
+      "displayName": "dev (with tests)",
+      "inherits": "base",
+      "cacheVariables": {
+        "BUILD_TESTS": "ON"
+      }
+    },
+    {
+      "name": "release",
+      "displayName": "release (no tests)",
+      "inherits": "base",
+      "cacheVariables": {
+        "BUILD_TESTS": "OFF"
       }
     }
   ],
   "buildPresets": [
     {
       "name": "debug",
-      "configurePreset": "default",
+      "configurePreset": "debug",
       "configuration": "Debug"
     },
     {
       "name": "release",
-      "configurePreset": "default",
+      "configurePreset": "release",
       "configuration": "Release"
+    },
+    {
+      "name": "tests",
+      "configurePreset": "debug",
+      "configuration": "Debug",
+      "targets": ["all_tests"]
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "ctest",
+      "configurePreset": "debug",
+      "configuration": "Debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ],
+  "workflowPresets": [
+    {
+      "name": "build",
+      "displayName": "1. build (with tests)",
+      "steps": [
+        { "type": "configure", "name": "debug" },
+        { "type": "build", "name": "debug" },
+        { "type": "test", "name": "ctest" }
+      ]
+    },
+    {
+      "name": "release",
+      "displayName": "2. release",
+      "steps": [
+        { "type": "configure", "name": "release" },
+        { "type": "build", "name": "release" }
+      ]
+    },
+    {
+      "name": "tests-only",
+      "displayName": "3. only tests",
+      "steps": [
+        { "type": "configure", "name": "debug" },
+        { "type": "build", "name": "tests" },
+        { "type": "test", "name": "ctest" }
+      ]
     }
   ]
 }

@@ -15,6 +15,11 @@ add_executable(
     ${PROJECT_NAME}
     src/main.c
     src/math/vector.c
+    src/core/entity.c
+    src/core/ecs.c
+    src/systems/movement.c
+    src/systems/collision.c
+    src/systems/render.c
 )
 target_link_libraries(
     ${PROJECT_NAME} PRIVATE
@@ -24,3 +29,10 @@ target_include_directories(
     ${PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
+
+option(BUILD_TESTS "Build unit tests" ON)
+
+if(BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()
