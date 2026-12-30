@@ -30,6 +30,6 @@ int EntityManager_Destroy(EntityManager *entity_manager);
  */
 int Entity_Create(EntityManager *entity_manager, EntityID *out);
 int Entity_Destroy(EntityManager *entity_manager, EntityID *entity_id);
-int Entity_IsValid(const EntityManager *entity_manager, EntityID *entity_id);
+int Entity_IsValid(const EntityManager *entity_manager, EntityID entity_id);
 
 #endif
